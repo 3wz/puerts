@@ -239,13 +239,33 @@ void FBackendEnv::GlobalPrepare()
         v8::V8::SetFlagsFromString(Flags.c_str(), static_cast<int>(Flags.size()));
 
 #if defined(WITH_NODEJS)
+        static char Arg0[] = "puerts";
+        static char Arg1[] = "--no-harmony-top-level-await";
+        char* ArgvIn[] = {Arg0, Arg1};
+#if V8_MAJOR_VERSION <= 9
         int Argc = 2;
-        char* ArgvIn[] = {"puerts", "--no-harmony-top-level-await"};
+#else
+        int Argc = 1;
+#endif
         char ** Argv = uv_setup_args(Argc, ArgvIn);
         Args = new std::vector<std::string>(Argv, Argv + Argc);
         ExecArgs = new std::vector<std::string>();
         Errors = new std::vector<std::string>();
 
+#if NODE_MAJOR_VERSION >= 26
+        // V8 freezes its flags on Initialize(); Node 26 parses process arguments
+        // (and may set V8 flags) here, so this must run before V8 initialization.
+        auto InitResult = node::InitializeOncePerProcess(*Args, {node::ProcessInitializationFlags::kNoInitializeV8, node::ProcessInitializationFlags::kNoInitializeNodeV8Platform, node::ProcessInitializationFlags::kNoStdioInitialization, node::ProcessInitializationFlags::kNoDefaultSignalHandling});
+        for (const std::string& error : InitResult->errors())
+        {
+            printf("InitializeOncePerProcess failed: %s\n", error.c_str());
+        }
+        *Args = InitResult->args();
+        *ExecArgs = InitResult->exec_args();
+        GPlatform = node::MultiIsolatePlatform::Create(4);
+        v8::V8::InitializePlatform(GPlatform.get());
+        v8::V8::Initialize();
+#else
         GPlatform = node::MultiIsolatePlatform::Create(4);
         v8::V8::InitializePlatform(GPlatform.get());
         v8::V8::Initialize();
@@ -254,6 +274,7 @@ void FBackendEnv::GlobalPrepare()
         {
             printf("InitializeNodeWithArgs failed\n");
         }
+#endif
 #else
         GPlatform = v8::platform::NewDefaultPlatform();
         v8::V8::InitializePlatform(GPlatform.get());
@@ -345,18 +366,29 @@ void FBackendEnv::UnInitialize()
 {
 #if WITH_NODEJS
     // node::EmitExit(NodeEnv);
-    node::Stop(NodeEnv);
-    node::FreeEnvironment(NodeEnv);
+    {
+        v8::Isolate::Scope IsolateScope(MainIsolate);
+        v8::HandleScope HandleScope(MainIsolate);
+        node::Stop(NodeEnv);
+        node::FreeEnvironment(NodeEnv);
+    }
     node::FreeIsolateData(NodeIsolateData);
     auto Platform = static_cast<node::MultiIsolatePlatform*>(GPlatform.get());
     // bool platform_finished = false;
     // Platform->AddIsolateFinishedCallback(MainIsolate, [](void* data) {
     //     *static_cast<bool*>(data) = true;
     // }, &platform_finished);
+#if NODE_MAJOR_VERSION < 26
     Platform->UnregisterIsolate(MainIsolate);
 #endif
+#endif
     MainContext.Reset();
+#if WITH_NODEJS && NODE_MAJOR_VERSION >= 26
+    // Node 26 requires disposing and unregistering an isolate in this order.
+    Platform->DisposeIsolate(MainIsolate);
+#else
     MainIsolate->Dispose();
+#endif
     MainIsolate = nullptr;
 #if WITH_NODEJS
     // Wait until the platform has cleaned up all relevant resources.
@@ -564,7 +596,11 @@ v8::MaybeLocal<v8::Module> FBackendEnv::FetchModuleTree(v8::Isolate* isolate, v8
     for (int i = 0, length = module_requests->Length(); i < length; ++i)
     {
         v8::Local<v8::ModuleRequest> module_request =
+#if V8_MAJOR_VERSION >= 14
+            module_requests->Get(i).As<v8::ModuleRequest>();
+#else
             module_requests->Get(context, i).As<v8::ModuleRequest>();
+#endif
         v8::Local<v8::String> request_specifier = module_request->GetSpecifier();
 #else
     for (int i = 0, length = module->GetModuleRequestsLength(); i < length; i++)
@@ -633,7 +669,7 @@ v8::MaybeLocal<v8::Module> FBackendEnv::ResolveModuleCallback(
 #endif
     v8::Local<v8::Module> referrer)
 {
-    auto isolate = context->GetIsolate();
+    auto isolate = PUERTS_CONTEXT_ISOLATE(context);
     auto self = FBackendEnv::Get(isolate);
     const auto module_info_iter = self->FindModuleInfo(referrer);
     if(module_info_iter == self->ScriptIdToModuleInfo.end())
@@ -849,7 +885,7 @@ v8::MaybeLocal<v8::Promise> esmodule::HostImportModuleDynamically(
 {
     v8::Local<v8::Value> referrer_name = referrer->GetResourceName();
 #endif
-    auto isolate = context->GetIsolate();
+    auto isolate = PUERTS_CONTEXT_ISOLATE(context);
 #ifdef THREAD_SAFE
     v8::Locker Locker(isolate);
 #endif
@@ -868,7 +904,7 @@ v8::MaybeLocal<v8::Promise> esmodule::HostImportModuleDynamically(
 
 void esmodule::HostInitializeImportMetaObject(v8::Local<v8::Context> Context, v8::Local<v8::Module> Module, v8::Local<v8::Object> meta)
 {
-    v8::Isolate* Isolate = Context->GetIsolate();
+    v8::Isolate* Isolate = PUERTS_CONTEXT_ISOLATE(Context);
     FBackendEnv* mm = FBackendEnv::Get(Isolate);
 
 #if V8_94_OR_NEWER

@@ -17,6 +17,7 @@
 #if (PLATFORM_WINDOWS || PLATFORM_MAC || PLATFORM_LINUX || defined(WITH_INSPECTOR)) && !defined(WITHOUT_INSPECTOR)
 
 #include "V8InspectorImpl.h"
+#include "V8Compat.h"
 
 #if USING_UE
 #include "UECompatible.h"
@@ -288,7 +289,7 @@ V8InspectorClientImpl::V8InspectorClientImpl(int32_t InPort, v8::Local<v8::Conte
 #endif
 #endif
 {
-    Isolate = InContext->GetIsolate();
+    Isolate = PUERTS_CONTEXT_ISOLATE(InContext);
     Context.Reset(Isolate, InContext);
     MicroTasksRunner.Reset(
         Isolate, v8::FunctionTemplate::New(Isolate, MicroTasksRunnerFunction)->GetFunction(InContext).ToLocalChecked());
@@ -599,6 +600,7 @@ V8Inspector* CreateV8Inspector(int32_t Port, void* InContextPtr)
 #else
 
 #include "V8InspectorImpl.h"
+#include "V8Compat.h"
 
 namespace PUERTS_NAMESPACE
 {

@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Tencent is pleased to support the open source community by making Puerts available.
  * Copyright (C) 2020 Tencent.  All rights reserved.
  * Puerts is licensed under the BSD 3-Clause License, except for the third-party components listed in the file 'LICENSE' which may
@@ -23,6 +23,7 @@ PRAGMA_DISABLE_UNDEFINED_IDENTIFIER_WARNINGS
 #include "v8.h"
 #pragma warning(pop)
 PRAGMA_ENABLE_UNDEFINED_IDENTIFIER_WARNINGS
+#include "V8Compat.h"
 
 #if !defined(MAPPER_ISOLATE_DATA_POS)
 #define MAPPER_ISOLATE_DATA_POS 2
@@ -260,7 +261,7 @@ public:
         if (V8_LIKELY(Object->InternalFieldCount() > P2))
         {
             return static_cast<T*>(MakeAddressWithHighPartOfTwo(
-                Object->GetAlignedPointerFromInternalField(P1), Object->GetAlignedPointerFromInternalField(P2)));
+                Object->GetAlignedPointerFromInternalField(P1 PUERTS_EMBEDDER_DATA_TAG), Object->GetAlignedPointerFromInternalField(P2 PUERTS_EMBEDDER_DATA_TAG)));
         }
         return nullptr;
     }
@@ -271,7 +272,7 @@ public:
         if (V8_LIKELY(Object->InternalFieldCount() > 1))
         {
             return static_cast<T*>(MakeAddressWithHighPartOfTwo(
-                Object->GetAlignedPointerFromInternalField(0), Object->GetAlignedPointerFromInternalField(1)));
+                Object->GetAlignedPointerFromInternalField(0 PUERTS_EMBEDDER_DATA_TAG), Object->GetAlignedPointerFromInternalField(1 PUERTS_EMBEDDER_DATA_TAG)));
         }
         return nullptr;
     }
@@ -305,8 +306,8 @@ public:
         UPTRINT High;
         UPTRINT Low;
         SplitAddressToHighPartOfTwo(Ptr, High, Low);
-        Object->SetAlignedPointerInInternalField(Index * 2, reinterpret_cast<void*>(High));
-        Object->SetAlignedPointerInInternalField(Index * 2 + 1, reinterpret_cast<void*>(Low));
+        Object->SetAlignedPointerInInternalField(Index * 2, reinterpret_cast<void*>(High) PUERTS_EMBEDDER_DATA_TAG);
+        Object->SetAlignedPointerInInternalField(Index * 2 + 1, reinterpret_cast<void*>(Low) PUERTS_EMBEDDER_DATA_TAG);
     }
     
     FORCEINLINE static void SetPointer(v8::Object* Object, const void* Ptr, int Index)
@@ -314,8 +315,8 @@ public:
         UPTRINT High;
         UPTRINT Low;
         SplitAddressToHighPartOfTwo(Ptr, High, Low);
-        Object->SetAlignedPointerInInternalField(Index * 2, reinterpret_cast<void*>(High));
-        Object->SetAlignedPointerInInternalField(Index * 2 + 1, reinterpret_cast<void*>(Low));
+        Object->SetAlignedPointerInInternalField(Index * 2, reinterpret_cast<void*>(High) PUERTS_EMBEDDER_DATA_TAG);
+        Object->SetAlignedPointerInInternalField(Index * 2 + 1, reinterpret_cast<void*>(Low) PUERTS_EMBEDDER_DATA_TAG);
     }
 
     template <typename T>
@@ -386,20 +387,20 @@ public:
     FORCEINLINE static v8::Local<v8::ArrayBuffer> NewArrayBuffer(v8::Local<v8::Context> Context, void* Data, size_t DataLength)
     {
 #if defined(HAS_ARRAYBUFFER_NEW_WITHOUT_STL)
-        return v8::ArrayBuffer_New_Without_Stl(Context->GetIsolate(), Data, DataLength);
+        return v8::ArrayBuffer_New_Without_Stl(PUERTS_CONTEXT_ISOLATE(Context), Data, DataLength);
 #else
 #if USING_IN_UNREAL_ENGINE
-        return v8::ArrayBuffer::New(Context->GetIsolate(), Data, DataLength);
+        return v8::ArrayBuffer::New(PUERTS_CONTEXT_ISOLATE(Context), Data, DataLength);
 #else
         auto Backing = v8::ArrayBuffer::NewBackingStore(Data, DataLength, v8::BackingStore::EmptyDeleter, nullptr);
-        return v8::ArrayBuffer::New(Context->GetIsolate(), std::move(Backing));
+        return v8::ArrayBuffer::New(PUERTS_CONTEXT_ISOLATE(Context), std::move(Backing));
 #endif
 #endif
     }
 
     FORCEINLINE static v8::Local<v8::ArrayBuffer> NewArrayBufferCopy(v8::Local<v8::Context> Context, void* Data, size_t DataLength)
     {
-        v8::Local<v8::ArrayBuffer> Ab = v8::ArrayBuffer::New(Context->GetIsolate(), DataLength);
+        v8::Local<v8::ArrayBuffer> Ab = v8::ArrayBuffer::New(PUERTS_CONTEXT_ISOLATE(Context), DataLength);
         void* Buff = Ab->GetBackingStore()->Data();
         ::memcpy(Buff, Data, DataLength);
         return Ab;
@@ -413,7 +414,9 @@ public:
 
     FORCEINLINE static void* GetArrayBufferData(v8::Local<v8::ArrayBuffer> InArrayBuffer, size_t& DataLength)
     {
-#if defined(HAS_ARRAYBUFFER_NEW_WITHOUT_STL)
+#if defined(HAS_ARRAYBUFFER_NEW_WITHOUT_STL) && V8_MAJOR_VERSION < 14
+        // V8 14's patched headers still declare ArrayBuffer_Get_Data, but the Node 26
+        // libnode build does not export it; use the standard backing store accessor.
         return v8::ArrayBuffer_Get_Data(InArrayBuffer, DataLength);
 #else
 #if USING_IN_UNREAL_ENGINE

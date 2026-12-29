@@ -1,6 +1,7 @@
 #pragma once
 #include <sstream>
 #include "PString.h"
+#include "V8Compat.h"
 #if !defined(PUERTS_NAMESPACE)
 #if defined(WITH_QJS_NAMESPACE_SUFFIX)
 #define PUERTS_NAMESPACE puerts_qjs
@@ -20,7 +21,11 @@ template <typename T>
 void PromiseRejectCallback(v8::PromiseRejectMessage Message)
 {
     auto Promise = Message.GetPromise();
+#if V8_MAJOR_VERSION >= 14
+    auto Isolate = v8::Isolate::GetCurrent();
+#else
     auto Isolate = Promise->GetIsolate();
+#endif
     auto Event = Message.GetEvent();
 
     auto JsEngine = T::Get(Isolate);
@@ -40,6 +45,7 @@ void PromiseRejectCallback(v8::PromiseRejectMessage Message)
     {
         Value = v8::Undefined(Isolate);
     }
+#if V8_MAJOR_VERSION < 14
     else if (Event == v8::kPromiseResolveAfterResolved)
     {
         Value = Message.GetValue();
@@ -48,6 +54,7 @@ void PromiseRejectCallback(v8::PromiseRejectMessage Message)
     {
         Value = Message.GetValue();
     }
+#endif
     else
     {
         return;

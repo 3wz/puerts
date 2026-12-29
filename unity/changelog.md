@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 [跳转中文](./changelog-hans.md)
 
+## [Unreleased]
+1. Upgraded the Node.js backend from Node.js 16.16.0 to Node.js 26.13.0 (V8 14.6), so the embedded runtime reaches the Node.js version required by DeepSeek Harness (`^24.22.3 || >=26.13.1`); adapted to V8 14 API changes (`Context::GetIsolate()` removal, `EmbedderDataTypeTag` for aligned internal fields, `Utf8LengthV2`/`WriteUtf8V2`/`WriteV2`, `FixedArray::Get(int)`, removed `PromiseRejectEvent` values) and to the Node 26 embedder lifecycle (`InitializeOncePerProcess()`, `MultiIsolatePlatform::DisposeIsolate()`)
+2. `papi-nodejs` falls back to the N-API type headers bundled in `node_headers/` when the Node backend package does not ship them
+3. The Node.js backend now links `libnode.so.147`/`libnode.147.dylib`; macOS x64 is skipped because the upstream Node 26 package does not provide it
+
+
 ## [3.0.5] - 2026-12-03
 1. Added `BackendV8.SetFlags(string flags)` to configure additional V8 startup flags from C# without rebuilding the native plugin; it must be called before the first V8 ScriptEnv is created, and later flags of the same name override the plugin's built-in defaults
 2. Fixed an il2cpp `value_ref` refcount leak when a JS object was passed back to C# after GC but before Tick, which left the JS object permanently alive; also fixed weak GCHandles leaking when a JS function was repeatedly converted to a delegate. PInvoke was synchronized with the same refcount semantics (fixing double release, weak GCHandles never being freed, and disposed wrappers still being reused)

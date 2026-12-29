@@ -62,12 +62,12 @@ v8::MaybeLocal<v8::Function> FCppObjectMapper::LoadTypeById(v8::Local<v8::Contex
     {
         return v8::MaybeLocal<v8::Function>();
     }
-    auto Template = GetTemplateOfClass(Context->GetIsolate(), ClassDef);
+    auto Template = GetTemplateOfClass(PUERTS_CONTEXT_ISOLATE(Context), ClassDef);
     auto MaybeFunc = Template->GetFunction(Context);
 #if defined(PUERTS_LAZYLOAD) && V8_MAJOR_VERSION >= 13
     if (!MaybeFunc.IsEmpty())
     {
-        WrapFunctionWithStaticLazyInterceptor(Context->GetIsolate(), Context, MaybeFunc.ToLocalChecked(), ClassDef);
+        WrapFunctionWithStaticLazyInterceptor(PUERTS_CONTEXT_ISOLATE(Context), Context, MaybeFunc.ToLocalChecked(), ClassDef);
     }
 #endif
     return MaybeFunc;
@@ -157,7 +157,7 @@ void FCppObjectMapper::CallbackDataGarbageCollected(const v8::WeakCallbackInfo<P
 
 v8::MaybeLocal<v8::Function> FCppObjectMapper::CreateFunction(v8::Local<v8::Context> Context, pesapi_callback Callback, void* Data, pesapi_function_finalize Finalize)
 {
-    auto Isolate = Context->GetIsolate();
+    auto Isolate = PUERTS_CONTEXT_ISOLATE(Context);
     auto CallbackData = new PesapiCallbackData {Callback, Data, this};
     CallbackData->Finalize = Finalize;
     auto V8Data = v8::External::New(Isolate, &CallbackData->Data);
@@ -951,7 +951,7 @@ void FCppObjectMapper::BindCppObject(
 
 void* FCppObjectMapper::GetPrivateData(v8::Local<v8::Context> Context, v8::Local<v8::Object> JSObject)
 {
-    auto Key = PrivateKey.Get(Context->GetIsolate());
+    auto Key = PrivateKey.Get(PUERTS_CONTEXT_ISOLATE(Context));
     auto hasOwn = JSObject->HasOwnProperty(Context, Key);
     if (hasOwn.IsNothing() || !hasOwn.FromJust())
     {
@@ -974,8 +974,8 @@ void* FCppObjectMapper::GetPrivateData(v8::Local<v8::Context> Context, v8::Local
 
 void FCppObjectMapper::SetPrivateData(v8::Local<v8::Context> Context, v8::Local<v8::Object> JSObject, void* Ptr)
 {
-    auto Key = PrivateKey.Get(Context->GetIsolate());
-    (void) (JSObject->Set(Context, Key, v8::External::New(Context->GetIsolate(), Ptr)));
+    auto Key = PrivateKey.Get(PUERTS_CONTEXT_ISOLATE(Context));
+    (void) (JSObject->Set(Context, Key, v8::External::New(PUERTS_CONTEXT_ISOLATE(Context), Ptr)));
 }
 
 void FCppObjectMapper::UnBindCppObject(v8::Isolate* Isolate, ScriptClassDefinition* ClassDefinition, void* Ptr)

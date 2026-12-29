@@ -95,7 +95,7 @@ public:
         }
         auto Object = Value->ToObject(Context).ToLocalChecked();
         return Object->InternalFieldCount() > Index ?
-            Object->GetAlignedPointerFromInternalField(Index) : nullptr;
+            Object->GetAlignedPointerFromInternalField(Index PUERTS_EMBEDDER_DATA_TAG) : nullptr;
     }
 
     V8_INLINE static void * GetPoninter(v8::Local<v8::Context>& Context, v8::Value *Value, int Index = 0)
@@ -106,7 +106,7 @@ public:
         }
         auto Object = Value->ToObject(Context).ToLocalChecked();
         return Object->InternalFieldCount() > Index ?
-            Object->GetAlignedPointerFromInternalField(Index) : nullptr;
+            Object->GetAlignedPointerFromInternalField(Index PUERTS_EMBEDDER_DATA_TAG) : nullptr;
     }
 
     V8_INLINE static void * GetPoninter(v8::Local<v8::Object> Object, int Index = 0)
@@ -116,7 +116,7 @@ public:
             return nullptr;
         }
         return Object->InternalFieldCount() > Index ?
-            Object->GetAlignedPointerFromInternalField(Index) : nullptr;
+            Object->GetAlignedPointerFromInternalField(Index PUERTS_EMBEDDER_DATA_TAG) : nullptr;
     }
 
     V8_INLINE static puerts::JsValueType GetType(v8::Local<v8::Context> Context, const v8::Value *Value)
@@ -158,7 +158,7 @@ public:
         else if (Value->IsObject())
         {
             auto Object = Value->ToObject(Context).ToLocalChecked();
-            if (Object->InternalFieldCount() == 3 && (intptr_t)Object->GetAlignedPointerFromInternalField(2) == OBJECT_MAGIC)
+            if (Object->InternalFieldCount() == 3 && (intptr_t)Object->GetAlignedPointerFromInternalField(2 PUERTS_EMBEDDER_DATA_TAG) == OBJECT_MAGIC)
             {
                 return puerts::NativeObject;
             }

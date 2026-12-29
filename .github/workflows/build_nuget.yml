@@ -204,15 +204,15 @@ jobs:
           fi
           codesign --verify --verbose "$lib"
       
-      # puerts\unity\native\papi-nodejs\.backends\papi-nodejs\lib\Linux\libnode.so.93
+      # puerts\unity\native\papi-nodejs\.backends\papi-nodejs\lib\Linux\libnode.so.147
       # puerts\unity\native\papi-nodejs\.backends\papi-nodejs\lib\Win64\libnode.dll
-      # puerts\unity\native\papi-nodejs\.backends\papi-nodejs\lib\macOS\libnode.93.dylib
+      # puerts\unity\native\papi-nodejs\.backends\papi-nodejs\lib\macOS\libnode.147.dylib
       - name: Process libraries dependencies
         run: |
           # Move libnode libraries to build directories
           if ("${{ matrix.platform }}" -eq "linux") {
             if (Test-Path "unity/native/papi-nodejs/build_linux_x64_papi-nodejs") {
-              Move-Item -Path "unity/native/papi-nodejs/.backends/papi-nodejs/lib/Linux/libnode.so.93" -Destination "unity/native/papi-nodejs/build_linux_x64_papi-nodejs/libnode.so.93" -Force
+              Move-Item -Path "unity/native/papi-nodejs/.backends/papi-nodejs/lib/Linux/libnode.so.147" -Destination "unity/native/papi-nodejs/build_linux_x64_papi-nodejs/libnode.so.147" -Force
             }
             if (Test-Path "unity/native/papi-python/build_linux_x64_papi-python") {
               # Remove python's libPuertsCore.so on Linux
@@ -223,7 +223,7 @@ jobs:
             Move-Item -Path "unity/native/papi-nodejs/.backends/papi-nodejs/lib/Win64/libnode.dll" -Destination "unity/native/papi-nodejs/build_win_x64_papi-nodejs/Release/libnode.dll" -Force
           }
           if ("${{ matrix.platform }}" -eq "osx" -and (Test-Path "unity/upms/nodejs/Plugins/macOS")) {
-            Move-Item -Path "unity/native/papi-nodejs/.backends/papi-nodejs/lib/macOS/libnode.93.dylib" -Destination "unity/upms/nodejs/Plugins/macOS/libnode.93.dylib" -Force
+            Move-Item -Path "unity/native/papi-nodejs/.backends/papi-nodejs/lib/macOS/libnode.147.dylib" -Destination "unity/upms/nodejs/Plugins/macOS/libnode.147.dylib" -Force
           }
           if ("${{ matrix.platform }}" -eq "win") {
             # Remove python's PuertsCore.dll on Windows
@@ -252,7 +252,7 @@ jobs:
 
             unity/native/papi-nodejs/build_${{ matrix.platform }}_${{ matrix.arch }}_*/Release/*.dll
             unity/native/papi-nodejs/build_${{ matrix.platform }}_${{ matrix.arch }}_*/lib*.so
-            unity/native/papi-nodejs/build_linux_x64_papi-nodejs/libnode.so.93
+            unity/native/papi-nodejs/build_linux_x64_papi-nodejs/libnode.so.147
 
             unity/native/papi-quickjs/build_${{ matrix.platform }}_${{ matrix.arch }}_*/Release/*.dll
             unity/native/papi-quickjs/build_${{ matrix.platform }}_${{ matrix.arch }}_*/lib*.so

@@ -14,6 +14,8 @@
 #include <v8.h>
 #pragma warning(pop)
 
+#include "V8Compat.h"
+
 #if !defined(PUERTS_NAMESPACE)
 #define PUERTS_NAMESPACE puerts
 #endif

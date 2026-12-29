@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 [english version](./changelog.md)
 
+## [Unreleased]
+1. Node.js 后端由 Node.js 16.16.0 升级到 Node.js 26.13.0（V8 14.6），使内嵌运行时达到 DeepSeek Harness 所需的 Node.js 版本（`^24.22.3 || >=26.13.1`）；适配 V8 14 的 API 变化（`Context::GetIsolate()` 移除、对齐 internal field 的 `EmbedderDataTypeTag` 参数、`Utf8LengthV2`/`WriteUtf8V2`/`WriteV2`、`FixedArray::Get(int)`、移除的 `PromiseRejectEvent` 值）以及 Node 26 的嵌入生命周期（`InitializeOncePerProcess()`、`MultiIsolatePlatform::DisposeIsolate()`）
+2. Node 后端包未提供 `node.h` 依赖的 N-API 类型头文件时，`papi-nodejs` 回退使用仓库内 `node_headers/` 中的副本
+3. Node.js 后端改用 `libnode.so.147`/`libnode.147.dylib` 链接；上游 Node 26 包未提供 macOS x64，相应跳过
+
+
 ## [3.0.5] - 2026-12-03
 1. 新增 `BackendV8.SetFlags(string flags)`，可在 C# 中设置额外的 V8 启动参数而无需重新构建 native 插件；必须在创建第一个 V8 ScriptEnv 之前调用，后设置的同名 flag 会覆盖插件内置的默认值
 2. 修复 il2cpp 下 GC 后、Tick 前把 JS 对象重新传给 C# 导致 `value_ref` 引用计数泄漏、JS 对象永远无法回收的问题；同时修复 JS 函数重复转委托泄漏弱 GCHandle 的问题。PInvoke 同步了相同的引用计数语义（修复重复 release、弱 GCHandle 从不 Free、Dispose 后仍被复用的问题）

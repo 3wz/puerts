@@ -52,7 +52,7 @@ program
                 case 'v':
                     backend = 'v8_9.4'; break;
                 case 'n':
-                    backend = 'nodejs_16'; break;
+                    backend = 'papi-nodejs'; break;
                 case 'q':
                     backend = 'quickjs'; break;
 

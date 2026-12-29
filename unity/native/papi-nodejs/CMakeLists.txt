@@ -59,6 +59,12 @@ include_directories(
     ${PROJECT_SOURCE_DIR}/../puerts/include
 )
 
+# The Node backend packages only ship node.h/node_version.h, while node.h also
+# includes the N-API type headers. Fall back to the in-tree copy when missing.
+if (NOT EXISTS "${BACKEND_ROOT}/include/node_api_types.h")
+    include_directories(${PROJECT_SOURCE_DIR}/node_headers)
+endif()
+
 set ( PUERTS_INC
     ${PROJECT_SOURCE_DIR}/../papi-v8/include/Common.h
     ${PROJECT_SOURCE_DIR}/../papi-v8/include/BackendEnv.h
@@ -118,6 +124,12 @@ endif ()
 
 if ( WIN32 AND NOT CYGWIN )
     list(APPEND PUERTS_COMPILE_DEFINITIONS BUILDING_V8_SHARED)
+endif ()
+
+if ( MSVC )
+    # MSVC keeps __cplusplus at 199711L unless /Zc:__cplusplus is enabled.
+    # v8config.h (V8 14+) checks __cplusplus directly, so we must enable this.
+    target_compile_options(PapiNodejs PRIVATE /Zc:__cplusplus)
 endif ()
 
 if ( NOT CMAKE_BUILD_TYPE MATCHES "Release" )

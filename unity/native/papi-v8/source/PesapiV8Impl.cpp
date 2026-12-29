@@ -23,10 +23,10 @@
 struct pesapi_env_ref__
 {
     explicit pesapi_env_ref__(v8::Local<v8::Context> context)
-        : context_persistent(context->GetIsolate(), context)
-        , isolate(context->GetIsolate())
+        : context_persistent(PUERTS_CONTEXT_ISOLATE(context), context)
+        , isolate(PUERTS_CONTEXT_ISOLATE(context))
         , ref_count(1)
-        , env_life_cycle_tracker(puerts::DataTransfer::GetJsEnvLifeCycleTracker(context->GetIsolate()))
+        , env_life_cycle_tracker(puerts::DataTransfer::GetJsEnvLifeCycleTracker(PUERTS_CONTEXT_ISOLATE(context)))
     {
     }
 
@@ -39,7 +39,7 @@ struct pesapi_env_ref__
 struct pesapi_value_ref__ : pesapi_env_ref__
 {
     explicit pesapi_value_ref__(v8::Local<v8::Context> context, v8::Local<v8::Value> value, uint32_t field_count)
-        : pesapi_env_ref__(context), value_persistent(context->GetIsolate(), value), internal_field_count(field_count)
+        : pesapi_env_ref__(context), value_persistent(PUERTS_CONTEXT_ISOLATE(context), value), internal_field_count(field_count)
     {
     }
 
@@ -101,63 +101,63 @@ inline v8::Local<v8::Context> V8LocalContextFromPesapiEnv(pesapi_env v)
 pesapi_value pesapi_create_null(pesapi_env env)
 {
     auto context = v8impl::V8LocalContextFromPesapiEnv(env);
-    return v8impl::PesapiValueFromV8LocalValue(v8::Null(context->GetIsolate()));
+    return v8impl::PesapiValueFromV8LocalValue(v8::Null(PUERTS_CONTEXT_ISOLATE(context)));
 }
 
 pesapi_value pesapi_create_undefined(pesapi_env env)
 {
     auto context = v8impl::V8LocalContextFromPesapiEnv(env);
-    return v8impl::PesapiValueFromV8LocalValue(v8::Undefined(context->GetIsolate()));
+    return v8impl::PesapiValueFromV8LocalValue(v8::Undefined(PUERTS_CONTEXT_ISOLATE(context)));
 }
 
 pesapi_value pesapi_create_boolean(pesapi_env env, int value)
 {
     auto context = v8impl::V8LocalContextFromPesapiEnv(env);
-    return v8impl::PesapiValueFromV8LocalValue(v8::Boolean::New(context->GetIsolate(), value));
+    return v8impl::PesapiValueFromV8LocalValue(v8::Boolean::New(PUERTS_CONTEXT_ISOLATE(context), value));
 }
 
 pesapi_value pesapi_create_int32(pesapi_env env, int32_t value)
 {
     auto context = v8impl::V8LocalContextFromPesapiEnv(env);
-    return v8impl::PesapiValueFromV8LocalValue(v8::Integer::New(context->GetIsolate(), value));
+    return v8impl::PesapiValueFromV8LocalValue(v8::Integer::New(PUERTS_CONTEXT_ISOLATE(context), value));
 }
 
 pesapi_value pesapi_create_uint32(pesapi_env env, uint32_t value)
 {
     auto context = v8impl::V8LocalContextFromPesapiEnv(env);
-    return v8impl::PesapiValueFromV8LocalValue(v8::Integer::NewFromUnsigned(context->GetIsolate(), value));
+    return v8impl::PesapiValueFromV8LocalValue(v8::Integer::NewFromUnsigned(PUERTS_CONTEXT_ISOLATE(context), value));
 }
 
 pesapi_value pesapi_create_int64(pesapi_env env, int64_t value)
 {
     auto context = v8impl::V8LocalContextFromPesapiEnv(env);
-    return v8impl::PesapiValueFromV8LocalValue(v8::BigInt::New(context->GetIsolate(), value));
+    return v8impl::PesapiValueFromV8LocalValue(v8::BigInt::New(PUERTS_CONTEXT_ISOLATE(context), value));
 }
 
 pesapi_value pesapi_create_uint64(pesapi_env env, uint64_t value)
 {
     auto context = v8impl::V8LocalContextFromPesapiEnv(env);
-    return v8impl::PesapiValueFromV8LocalValue(v8::BigInt::NewFromUnsigned(context->GetIsolate(), value));
+    return v8impl::PesapiValueFromV8LocalValue(v8::BigInt::NewFromUnsigned(PUERTS_CONTEXT_ISOLATE(context), value));
 }
 
 pesapi_value pesapi_create_double(pesapi_env env, double value)
 {
     auto context = v8impl::V8LocalContextFromPesapiEnv(env);
-    return v8impl::PesapiValueFromV8LocalValue(v8::Number::New(context->GetIsolate(), value));
+    return v8impl::PesapiValueFromV8LocalValue(v8::Number::New(PUERTS_CONTEXT_ISOLATE(context), value));
 }
 
 pesapi_value pesapi_create_string_utf8(pesapi_env env, const char* str, size_t length)
 {
     auto context = v8impl::V8LocalContextFromPesapiEnv(env);
     return v8impl::PesapiValueFromV8LocalValue(
-        v8::String::NewFromUtf8(context->GetIsolate(), str, v8::NewStringType::kNormal, static_cast<int>(length)).ToLocalChecked());
+        v8::String::NewFromUtf8(PUERTS_CONTEXT_ISOLATE(context), str, v8::NewStringType::kNormal, static_cast<int>(length)).ToLocalChecked());
 }
 
 pesapi_value pesapi_create_string_utf16(pesapi_env env, const uint16_t* str, size_t length)
 {
     auto context = v8impl::V8LocalContextFromPesapiEnv(env);
     return v8impl::PesapiValueFromV8LocalValue(
-        v8::String::NewFromTwoByte(context->GetIsolate(), str, v8::NewStringType::kNormal, static_cast<int>(length)).ToLocalChecked());
+        v8::String::NewFromTwoByte(PUERTS_CONTEXT_ISOLATE(context), str, v8::NewStringType::kNormal, static_cast<int>(length)).ToLocalChecked());
 }
 
 pesapi_value pesapi_create_binary(pesapi_env env, void* bin, size_t length)
@@ -175,19 +175,19 @@ pesapi_value pesapi_create_binary_by_value(pesapi_env env, void* bin, size_t len
 pesapi_value pesapi_create_array(pesapi_env env)
 {
     auto context = v8impl::V8LocalContextFromPesapiEnv(env);
-    return v8impl::PesapiValueFromV8LocalValue(v8::Array::New(context->GetIsolate()));
+    return v8impl::PesapiValueFromV8LocalValue(v8::Array::New(PUERTS_CONTEXT_ISOLATE(context)));
 }
 
 pesapi_value pesapi_create_object(pesapi_env env)
 {
     auto context = v8impl::V8LocalContextFromPesapiEnv(env);
-    return v8impl::PesapiValueFromV8LocalValue(v8::Object::New(context->GetIsolate()));
+    return v8impl::PesapiValueFromV8LocalValue(v8::Object::New(PUERTS_CONTEXT_ISOLATE(context)));
 }
 
 pesapi_value pesapi_create_function(pesapi_env env, pesapi_callback native_impl, void* data, pesapi_function_finalize finalize)
 {
     auto context = v8impl::V8LocalContextFromPesapiEnv(env);
-    auto func = puerts::DataTransfer::IsolateData<puerts::ICppObjectMapper>(context->GetIsolate())->CreateFunction(context, native_impl, data, finalize);
+    auto func = puerts::DataTransfer::IsolateData<puerts::ICppObjectMapper>(PUERTS_CONTEXT_ISOLATE(context))->CreateFunction(context, native_impl, data, finalize);
     if (func.IsEmpty())
         return nullptr;
     return v8impl::PesapiValueFromV8LocalValue(func.ToLocalChecked());
@@ -196,7 +196,7 @@ pesapi_value pesapi_create_function(pesapi_env env, pesapi_callback native_impl,
 pesapi_value pesapi_create_class(pesapi_env env, const void* type_id)
 {
     auto context = v8impl::V8LocalContextFromPesapiEnv(env);
-    auto cls = puerts::DataTransfer::IsolateData<puerts::ICppObjectMapper>(context->GetIsolate())->LoadTypeById(context, type_id);
+    auto cls = puerts::DataTransfer::IsolateData<puerts::ICppObjectMapper>(PUERTS_CONTEXT_ISOLATE(context))->LoadTypeById(context, type_id);
     if (cls.IsEmpty())
         return nullptr;
     return v8impl::PesapiValueFromV8LocalValue(cls.ToLocalChecked());
@@ -206,7 +206,7 @@ int pesapi_get_value_bool(pesapi_env env, pesapi_value pvalue)
 {
     auto context = v8impl::V8LocalContextFromPesapiEnv(env);
     auto value = v8impl::V8LocalValueFromPesapiValue(pvalue);
-    return value->BooleanValue(context->GetIsolate());
+    return value->BooleanValue(PUERTS_CONTEXT_ISOLATE(context));
 }
 
 int32_t pesapi_get_value_int32(pesapi_env env, pesapi_value pvalue)
@@ -214,7 +214,7 @@ int32_t pesapi_get_value_int32(pesapi_env env, pesapi_value pvalue)
     auto context = v8impl::V8LocalContextFromPesapiEnv(env);
     auto value = v8impl::V8LocalValueFromPesapiValue(pvalue);
     
-    v8::TryCatch trycatch(context->GetIsolate());
+    v8::TryCatch trycatch(PUERTS_CONTEXT_ISOLATE(context));
     auto maybe_result = value->Int32Value(context);
     if (maybe_result.IsNothing() || trycatch.HasCaught()) {
         if (trycatch.HasCaught()) {
@@ -230,7 +230,7 @@ uint32_t pesapi_get_value_uint32(pesapi_env env, pesapi_value pvalue)
     auto context = v8impl::V8LocalContextFromPesapiEnv(env);
     auto value = v8impl::V8LocalValueFromPesapiValue(pvalue);
     
-    v8::TryCatch trycatch(context->GetIsolate());
+    v8::TryCatch trycatch(PUERTS_CONTEXT_ISOLATE(context));
     auto maybe_result = value->Uint32Value(context);
     if (maybe_result.IsNothing() || trycatch.HasCaught()) {
         if (trycatch.HasCaught()) {
@@ -260,7 +260,7 @@ double pesapi_get_value_double(pesapi_env env, pesapi_value pvalue)
     auto context = v8impl::V8LocalContextFromPesapiEnv(env);
     auto value = v8impl::V8LocalValueFromPesapiValue(pvalue);
     
-    v8::TryCatch trycatch(context->GetIsolate());
+    v8::TryCatch trycatch(PUERTS_CONTEXT_ISOLATE(context));
     auto maybe_result = value->NumberValue(context);
     if (maybe_result.IsNothing() || trycatch.HasCaught()) {
         if (trycatch.HasCaught()) {
@@ -279,12 +279,12 @@ const char* pesapi_get_value_string_utf8(pesapi_env env, pesapi_value pvalue, ch
     if (buf == nullptr)
     {
         auto str = value->ToString(context).ToLocalChecked();
-        *bufsize = str->Utf8Length(context->GetIsolate());
+        *bufsize = PUERTS_UTF8_LENGTH(str, PUERTS_CONTEXT_ISOLATE(context));
     }
     else
     {
         auto str = value->ToString(context).ToLocalChecked();
-        str->WriteUtf8(context->GetIsolate(), buf, *bufsize);
+        PUERTS_WRITE_UTF8(str, PUERTS_CONTEXT_ISOLATE(context), buf, *bufsize);
     }
     return buf;
 }
@@ -302,7 +302,7 @@ const uint16_t* pesapi_get_value_string_utf16(pesapi_env env, pesapi_value pvalu
     else
     {
         auto str = value->ToString(context).ToLocalChecked();
-        str->Write(context->GetIsolate(), buf, 0, *bufsize);
+        PUERTS_WRITE_UTF16(str, PUERTS_CONTEXT_ISOLATE(context), buf, *bufsize);
     }
     return buf;
 }
@@ -420,7 +420,7 @@ pesapi_value pesapi_native_object_to_value(pesapi_env env, const void* type_id, 
 {
     auto context = v8impl::V8LocalContextFromPesapiEnv(env);
     return v8impl::PesapiValueFromV8LocalValue(
-        ::puerts::DataTransfer::FindOrAddCData(context->GetIsolate(), context, type_id, object_ptr, !call_finalize));
+        ::puerts::DataTransfer::FindOrAddCData(PUERTS_CONTEXT_ISOLATE(context), context, type_id, object_ptr, !call_finalize));
 }
 
 void* pesapi_get_native_object_ptr(pesapi_env env, pesapi_value pvalue)
@@ -445,7 +445,7 @@ int pesapi_is_instance_of(pesapi_env env, const void* type_id, pesapi_value pval
 {
     auto context = v8impl::V8LocalContextFromPesapiEnv(env);
     auto value = v8impl::V8LocalValueFromPesapiValue(pvalue);
-    return ::puerts::DataTransfer::IsInstanceOf(context->GetIsolate(), static_cast<const char*>(type_id), value.As<v8::Object>());
+    return ::puerts::DataTransfer::IsInstanceOf(PUERTS_CONTEXT_ISOLATE(context), static_cast<const char*>(type_id), value.As<v8::Object>());
 }
 
 pesapi_value pesapi_boxing(pesapi_env env, pesapi_value pvalue)
@@ -453,7 +453,7 @@ pesapi_value pesapi_boxing(pesapi_env env, pesapi_value pvalue)
     auto context = v8impl::V8LocalContextFromPesapiEnv(env);
     auto value = v8impl::V8LocalValueFromPesapiValue(pvalue);
 
-    auto result = v8::Object::New(context->GetIsolate());
+    auto result = v8::Object::New(PUERTS_CONTEXT_ISOLATE(context));
     auto _unused = result->Set(context, 0, value);
     return v8impl::PesapiValueFromV8LocalValue(result);
 }
@@ -724,9 +724,9 @@ int pesapi_set_owner(pesapi_env env, pesapi_value pvalue, pesapi_value powner)
     {
         auto jsObj = owner.template As<v8::Object>();
 #if V8_MAJOR_VERSION < 8
-        jsObj->Set(context, v8::String::NewFromUtf8(context->GetIsolate(), "_p_i_only_one_child").ToLocalChecked(), value).Check();
+        jsObj->Set(context, v8::String::NewFromUtf8(PUERTS_CONTEXT_ISOLATE(context), "_p_i_only_one_child").ToLocalChecked(), value).Check();
 #else
-        jsObj->Set(context, v8::String::NewFromUtf8Literal(context->GetIsolate(), "_p_i_only_one_child"), value).Check();
+        jsObj->Set(context, v8::String::NewFromUtf8Literal(PUERTS_CONTEXT_ISOLATE(context), "_p_i_only_one_child"), value).Check();
 #endif
         return true;
     }
@@ -751,7 +751,7 @@ pesapi_value pesapi_get_property(pesapi_env env, pesapi_value pobject, const cha
     if (object->IsObject())
     {
         auto MaybeValue = object.As<v8::Object>()->Get(
-            context, v8::String::NewFromUtf8(context->GetIsolate(), key, v8::NewStringType::kNormal).ToLocalChecked());
+            context, v8::String::NewFromUtf8(PUERTS_CONTEXT_ISOLATE(context), key, v8::NewStringType::kNormal).ToLocalChecked());
         v8::Local<v8::Value> Val;
         if (MaybeValue.ToLocal(&Val))
         {
@@ -770,7 +770,7 @@ int pesapi_set_property(pesapi_env env, pesapi_value pobject, const char* key, p
     if (object->IsObject())
     {
         auto _un_used = object.As<v8::Object>()->Set(
-            context, v8::String::NewFromUtf8(context->GetIsolate(), key, v8::NewStringType::kNormal).ToLocalChecked(), value);
+            context, v8::String::NewFromUtf8(PUERTS_CONTEXT_ISOLATE(context), key, v8::NewStringType::kNormal).ToLocalChecked(), value);
         return 1;
     }
     return 0;
@@ -785,7 +785,7 @@ int pesapi_get_private(pesapi_env env, pesapi_value pobject, void** out_ptr)
         *out_ptr = nullptr;
         return false;
     }
-    *out_ptr = puerts::DataTransfer::IsolateData<puerts::ICppObjectMapper>(context->GetIsolate())
+    *out_ptr = puerts::DataTransfer::IsolateData<puerts::ICppObjectMapper>(PUERTS_CONTEXT_ISOLATE(context))
                    ->GetPrivateData(context, object.As<v8::Object>());
     return true;
 }
@@ -798,7 +798,7 @@ int pesapi_set_private(pesapi_env env, pesapi_value pobject, void* ptr)
     {
         return false;
     }
-    puerts::DataTransfer::IsolateData<puerts::ICppObjectMapper>(context->GetIsolate())
+    puerts::DataTransfer::IsolateData<puerts::ICppObjectMapper>(PUERTS_CONTEXT_ISOLATE(context))
         ->SetPrivateData(context, object.As<v8::Object>(), ptr);
     return true;
 }
@@ -836,7 +836,7 @@ int pesapi_set_property_uint32(pesapi_env env, pesapi_value pobject, uint32_t ke
 pesapi_value pesapi_call_function(pesapi_env env, pesapi_value pfunc, pesapi_value this_object, int argc, const pesapi_value argv[])
 {
     auto context = v8impl::V8LocalContextFromPesapiEnv(env);
-    v8::Local<v8::Value> recv = v8::Undefined(context->GetIsolate());
+    v8::Local<v8::Value> recv = v8::Undefined(PUERTS_CONTEXT_ISOLATE(context));
     if (this_object)
     {
         recv = v8impl::V8LocalValueFromPesapiValue(this_object);
@@ -854,7 +854,7 @@ pesapi_value pesapi_call_function(pesapi_env env, pesapi_value pfunc, pesapi_val
 pesapi_value pesapi_eval(pesapi_env env, const uint8_t* code, size_t code_size, const char* path)
 {
     auto context = v8impl::V8LocalContextFromPesapiEnv(env);
-    auto isolate = context->GetIsolate();
+    auto isolate = PUERTS_CONTEXT_ISOLATE(context);
     v8::Local<v8::String> url =
         v8::String::NewFromUtf8(isolate, path == nullptr ? "" : path, v8::NewStringType::kNormal).ToLocalChecked();
     std::vector<char> buff;
@@ -894,19 +894,19 @@ pesapi_value pesapi_global(pesapi_env env)
 const void* pesapi_get_env_private(pesapi_env env)
 {
     auto context = v8impl::V8LocalContextFromPesapiEnv(env);
-    return puerts::DataTransfer::GetIsolatePrivateData(context->GetIsolate());
+    return puerts::DataTransfer::GetIsolatePrivateData(PUERTS_CONTEXT_ISOLATE(context));
 }
 
 void pesapi_set_env_private(pesapi_env env, const void* ptr)
 {
     auto context = v8impl::V8LocalContextFromPesapiEnv(env);
-    puerts::DataTransfer::SetIsolatePrivateData(context->GetIsolate(), const_cast<void*>(ptr));
+    puerts::DataTransfer::SetIsolatePrivateData(PUERTS_CONTEXT_ISOLATE(context), const_cast<void*>(ptr));
 }
 
 void pesapi_set_registry(pesapi_env env, pesapi_registry registry)
 {
     auto context = v8impl::V8LocalContextFromPesapiEnv(env);
-    puerts::DataTransfer::IsolateData<puerts::ICppObjectMapper>(context->GetIsolate())->SetRegistry(reinterpret_cast<puerts::ScriptClassRegistry*>(registry));
+    puerts::DataTransfer::IsolateData<puerts::ICppObjectMapper>(PUERTS_CONTEXT_ISOLATE(context))->SetRegistry(reinterpret_cast<puerts::ScriptClassRegistry*>(registry));
 }
 
 pesapi_ffi g_pesapi_ffi {

@@ -68,7 +68,7 @@ V8_EXPORT void DestroyNodejsPapiEnvRef(pesapi_env_ref env_ref)
     auto scope = v8impl::g_pesapi_ffi.open_scope(env_ref);
     auto env = v8impl::g_pesapi_ffi.get_env_from_ref(env_ref);
     auto context = reinterpret_cast<v8::Context*>(env);
-    v8::Isolate *isolate = context->GetIsolate();
+    v8::Isolate *isolate = PUERTS_CONTEXT_ISOLATE(context);
     v8impl::g_pesapi_ffi.close_scope(scope);
     auto JsEngine = FV8Utils::IsolateData<JSEngine>(isolate);
     delete JsEngine;
@@ -79,7 +79,7 @@ V8_EXPORT v8::Isolate *GetNodejsIsolate(pesapi_env_ref env_ref)
     auto scope = v8impl::g_pesapi_ffi.open_scope(env_ref);
     auto env = v8impl::g_pesapi_ffi.get_env_from_ref(env_ref);
     auto context = reinterpret_cast<v8::Context*>(env);
-    v8::Isolate *isolate = context->GetIsolate();
+    v8::Isolate *isolate = PUERTS_CONTEXT_ISOLATE(context);
     v8impl::g_pesapi_ffi.close_scope(scope);
     return isolate;
 }
