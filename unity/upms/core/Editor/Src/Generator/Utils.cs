@@ -528,12 +528,23 @@ namespace Puerts.Editor
 
             private static int FieldCount(Type type)
             {
+                return FieldCount(type, new HashSet<Type>());
+            }
+
+            // 自引用/循环值类型（如某些泛型 struct）会让朴素递归栈溢出导致 Unity 崩溃；用访问集合截断环。
+            private static int FieldCount(Type type, HashSet<Type> visiting)
+            {
                 if (!type.IsValueType || type.IsPrimitive) return 0;
+                if (!visiting.Add(type)) return 0;
                 int count = 0;
-                foreach (var field in type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
+                try
                 {
-                    count += 1 + FieldCount(field.FieldType);
+                    foreach (var field in type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
+                    {
+                        count += 1 + FieldCount(field.FieldType, visiting);
+                    }
                 }
+                finally { visiting.Remove(type); }
                 return count;
             }
         }

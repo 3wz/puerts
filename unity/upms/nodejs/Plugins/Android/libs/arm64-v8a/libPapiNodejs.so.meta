@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: b0baced0cf5723c4d9acb527210f59ba
+guid: 31c184cb97fee574c87ce749321136c6
 PluginImporter:
   externalObjects: {}
   serializedVersion: 2
@@ -12,24 +12,11 @@ PluginImporter:
   validateReferences: 1
   platformData:
   - first:
-      : Any
-    second:
-      enabled: 0
-      settings:
-        Exclude Android: 0
-        Exclude Editor: 1
-        Exclude Linux64: 1
-        Exclude OSXUniversal: 1
-        Exclude WebGL: 1
-        Exclude Win: 1
-        Exclude Win64: 1
-  - first:
       Android: Android
     second:
       enabled: 1
       settings:
-        AndroidSharedLibraryType: Executable
-        CPU: ARM64
+        Is16KbAligned: true
   - first:
       Any: 
     second:
@@ -40,33 +27,9 @@ PluginImporter:
     second:
       enabled: 0
       settings:
-        CPU: AnyCPU
         DefaultValueInitialized: true
-        OS: AnyOS
-  - first:
-      Standalone: Linux64
-    second:
-      enabled: 0
-      settings:
-        CPU: None
-  - first:
-      Standalone: OSXUniversal
-    second:
-      enabled: 0
-      settings:
-        CPU: None
-  - first:
-      Standalone: Win
-    second:
-      enabled: 0
-      settings:
-        CPU: None
-  - first:
-      Standalone: Win64
-    second:
-      enabled: 0
-      settings:
-        CPU: None
   userData: 
   assetBundleName: 
   assetBundleVariant: 
+
+

@@ -50,6 +50,8 @@ namespace Puerts.Editor.Generator
 
             var types = from assembly in AppDomain.CurrentDomain.GetAssemblies()
                         where !(assembly.ManifestModule is System.Reflection.Emit.ModuleBuilder)
+                        // GME.Runtime（GME.QAVNative 的 P/Invoke 声明）在反射绑定判定时会让 Mono 直接崩溃（regionvote 实测）；光生成器不需要它。
+                        where assembly.GetName().Name != "GME.Runtime"
                         from type in assembly.GetTypes()
                         where type.IsPublic && !Utils.IsBigValueType(type) && !type.IsGenericTypeDefinition
                         select type;
@@ -536,26 +538,33 @@ return new List<Instruction>();
 
         public static void GenericArgumentInInstructions(MethodBase node, HashSet<Type> result, HashSet<MethodBase> proceed, Func<MethodBase, IEnumerable<MethodBase>> callingMethodsGetter)
         {
-            var declaringType = node.DeclaringType;
-            if (proceed.Contains(node)) return;
-            if (node.IsGenericMethod && !node.IsGenericMethodDefinition)
+            // 改为显式栈迭代：大工程里方法调用图链路过深（regionvote 实测）会让原递归实现栈溢出导致 Unity 生成器崩溃。
+            var stack = new Stack<MethodBase>();
+            stack.Push(node);
+            while (stack.Count > 0)
             {
-                foreach (var t in node.GetGenericArguments())
+                var current = stack.Pop();
+                if (current == null) continue;
+                var declaringType = current.DeclaringType;
+                if (proceed.Contains(current)) continue;
+                if (current.IsGenericMethod && !current.IsGenericMethodDefinition)
                 {
-                    if (!t.IsDefined(typeof(CompilerGeneratedAttribute)))
+                    foreach (var t in current.GetGenericArguments())
                     {
-                        result.Add(t);
+                        if (!t.IsDefined(typeof(CompilerGeneratedAttribute)))
+                        {
+                            result.Add(t);
+                        }
                     }
                 }
-            }
-            if (declaringType != null && Utils.shouldNotGetArgumentsInInstructions(node)) return;
-
-            proceed.Add(node);
-
-            var callingMethods = callingMethodsGetter(node);
-            foreach (var callingMethod in callingMethods)
-            {
-                GenericArgumentInInstructions(callingMethod, result, proceed, callingMethodsGetter);
+                if (declaringType != null && Utils.shouldNotGetArgumentsInInstructions(current)) continue;
+                proceed.Add(current);
+                var callingMethods = callingMethodsGetter(current);
+                if (callingMethods == null) continue;
+                foreach (var callingMethod in callingMethods)
+                {
+                    if (callingMethod != null) stack.Push(callingMethod);
+                }
             }
         }
 
